@@ -1,0 +1,30 @@
+<div class="app-container">
+  <header class="app-header">
+    <h1 class="text-gradient">{{ title() }}</h1>
+    <p class="app-subtitle">Consume APIs de Pokemon y Marvel</p>
+    <button 
+      *ngIf="selectedDataSource" 
+      (click)="goBack()" 
+      class="back-btn">
+      ← Volver al selector
+    </button>
+  </header>
+
+  <main class="app-main">
+    <div class="fade-in" *ngIf="!selectedDataSource">
+      <app-data-source-selector 
+        (sourceSelected)="onSourceSelected($event)">
+      </app-data-source-selector>
+    </div>
+
+    <div class="slide-up" *ngIf="selectedDataSource === 'pokemon'">
+      <app-pokemon-list></app-pokemon-list>
+    </div>
+
+    <div class="slide-up" *ngIf="selectedDataSource === 'marvel'">
+      <app-marvel-list></app-marvel-list>
+    </div>
+  </main>
+</div>
+
+<router-outlet />

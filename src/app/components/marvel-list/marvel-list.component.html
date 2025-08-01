@@ -1,0 +1,122 @@
+<div class="marvel-container">
+  <div class="search-section">
+    <h2>Marvel Universe</h2>
+    <div class="search-bar">
+      <app-autocomplete-search
+        placeholder="Buscar superhéroe..."
+        [getSuggestions]="getMarvelSuggestions"
+        (searchQuery)="onSearchQuery($event)"
+        (suggestionSelected)="onSuggestionSelected($event)">
+      </app-autocomplete-search>
+      <button (click)="loadCharacterList(); searchTerm = ''" class="clear-btn">Mostrar todos</button>
+    </div>
+  </div>
+
+  <div class="error-message" *ngIf="error && !loading">
+    <p>{{ error }}</p>
+    <p class="error-help">
+      Para usar la API de Marvel, necesitas configurar tu API key en el servicio MarvelService.
+      <br>
+      Obtén tu clave gratuita en: 
+      <a href="https://developer.marvel.com/" target="_blank" rel="noopener">developer.marvel.com</a>
+    </p>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando superhéroes...</p>
+  </div>
+
+  <div class="characters-grid" *ngIf="!loading && characterList.length > 0">
+    <div 
+      class="character-card" 
+      *ngFor="let character of characterList"
+      (click)="selectCharacter(character)">
+      <div class="character-image">
+        <img 
+          *ngIf="hasValidImage(character)" 
+          [src]="getCharacterImage(character)" 
+          [alt]="character.name"
+          loading="lazy">
+        <div *ngIf="!hasValidImage(character)" class="no-image">
+          <span>⚡</span>
+        </div>
+      </div>
+      <div class="character-info">
+        <h3 class="character-name">{{ character.name }}</h3>
+        <p class="character-id">#{{ character.id }}</p>
+        <div class="character-stats">
+          <div class="stat-item">
+            <span class="stat-label">Comics:</span>
+            <span class="stat-value">{{ character.comics.available }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Series:</span>
+            <span class="stat-value">{{ character.series.available }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-results" *ngIf="!loading && characterList.length === 0 && !error">
+    <p>No se encontraron superhéroes</p>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && characterList.length > 0 && !searchTerm">
+    <button (click)="previousPage()" [disabled]="currentPage === 0" class="page-btn">
+      ← Anterior
+    </button>
+    <span class="page-info">
+      Página {{ currentPage + 1 }} de {{ getTotalPages() }}
+    </span>
+    <button (click)="nextPage()" [disabled]="(currentPage + 1) * itemsPerPage >= totalItems" class="page-btn">
+      Siguiente →
+    </button>
+  </div>
+</div>
+
+<!-- Modal de detalles -->
+<div class="modal-overlay" *ngIf="selectedCharacter" (click)="closeDetails()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeDetails()">×</button>
+    
+    <div class="character-details">
+      <div class="character-header">
+        <div class="detail-image-container">
+          <img 
+            *ngIf="hasValidImage(selectedCharacter)" 
+            [src]="getCharacterImage(selectedCharacter)" 
+            [alt]="selectedCharacter.name"
+            class="detail-image">
+          <div *ngIf="!hasValidImage(selectedCharacter)" class="no-image-large">
+            <span>⚡</span>
+          </div>
+        </div>
+        <div class="header-info">
+          <h2>{{ selectedCharacter.name }}</h2>
+          <p class="detail-id">#{{ selectedCharacter.id }}</p>
+        </div>
+      </div>
+      
+      <div class="character-description" *ngIf="selectedCharacter.description">
+        <h3>Descripción</h3>
+        <p>{{ selectedCharacter.description }}</p>
+      </div>
+      
+      <div class="character-stats-detailed">
+        <h3>Estadísticas</h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">{{ selectedCharacter.comics.available }}</div>
+            <div class="stat-label">Comics Disponibles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">{{ selectedCharacter.series.available }}</div>
+            <div class="stat-label">Series Disponibles</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

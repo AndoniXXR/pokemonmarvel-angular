@@ -1,0 +1,113 @@
+<div class="pokemon-container">
+  <div class="search-section">
+    <h2>Pokédex</h2>
+    <div class="search-bar">
+      <app-autocomplete-search
+        placeholder="Buscar Pokémon..."
+        [getSuggestions]="getPokemonSuggestions"
+        (searchQuery)="onSearchQuery($event)"
+        (suggestionSelected)="onSuggestionSelected($event)">
+      </app-autocomplete-search>
+      <button (click)="loadPokemonList(); searchTerm = ''" class="clear-btn">Mostrar todos</button>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando Pokémon...</p>
+  </div>
+
+  <div class="pokemon-grid" *ngIf="!loading && pokemonList.length > 0">
+    <div 
+      class="pokemon-card" 
+      *ngFor="let pokemon of pokemonList"
+      (click)="selectPokemon(pokemon)">
+      <div class="pokemon-image">
+        <img [src]="pokemon.sprites.other['official-artwork'].front_default || pokemon.sprites.front_default" 
+             [alt]="pokemon.name"
+             loading="lazy">
+      </div>
+      <div class="pokemon-info">
+        <h3 class="pokemon-name">{{ pokemon.name | titlecase }}</h3>
+        <p class="pokemon-id">#{{ pokemon.id.toString().padStart(3, '0') }}</p>
+        <div class="pokemon-types">
+          <span 
+            class="type-badge" 
+            *ngFor="let type of pokemon.types"
+            [style.background-color]="getTypeColor(type.type.name)">
+            {{ type.type.name | titlecase }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-results" *ngIf="!loading && pokemonList.length === 0">
+    <p>No se encontraron Pokémon</p>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && pokemonList.length > 0 && !searchTerm">
+    <button (click)="previousPage()" [disabled]="currentPage === 0" class="page-btn">
+      ← Anterior
+    </button>
+    <span class="page-info">Página {{ currentPage + 1 }}</span>
+    <button (click)="nextPage()" class="page-btn">
+      Siguiente →
+    </button>
+  </div>
+</div>
+
+<!-- Modal de detalles -->
+<div class="modal-overlay" *ngIf="selectedPokemon" (click)="closeDetails()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeDetails()">×</button>
+    
+    <div class="pokemon-details">
+      <div class="pokemon-header">
+        <img [src]="selectedPokemon.sprites.other['official-artwork'].front_default || selectedPokemon.sprites.front_default" 
+             [alt]="selectedPokemon.name"
+             class="detail-image">
+        <div class="header-info">
+          <h2>{{ selectedPokemon.name | titlecase }}</h2>
+          <p class="detail-id">#{{ selectedPokemon.id.toString().padStart(3, '0') }}</p>
+          <div class="detail-types">
+            <span 
+              class="type-badge" 
+              *ngFor="let type of selectedPokemon.types"
+              [style.background-color]="getTypeColor(type.type.name)">
+              {{ type.type.name | titlecase }}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="pokemon-stats">
+        <div class="physical-stats">
+          <div class="stat-item">
+            <span class="stat-label">Altura:</span>
+            <span class="stat-value">{{ selectedPokemon.height / 10 }} m</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Peso:</span>
+            <span class="stat-value">{{ selectedPokemon.weight / 10 }} kg</span>
+          </div>
+        </div>
+        
+        <div class="battle-stats">
+          <h3>Estadísticas Base</h3>
+          <div class="stat-bars">
+            <div class="stat-bar" *ngFor="let stat of selectedPokemon.stats">
+              <div class="stat-info">
+                <span class="stat-name">{{ stat.stat.name | titlecase }}</span>
+                <span class="stat-number">{{ stat.base_stat }}</span>
+              </div>
+              <div class="stat-progress">
+                <div class="stat-fill" [style.width.%]="(stat.base_stat / 255) * 100"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

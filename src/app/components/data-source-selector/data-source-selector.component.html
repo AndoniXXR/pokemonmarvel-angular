@@ -1,0 +1,30 @@
+<div class="selector-container">
+  <h2 class="selector-title">Elige tu fuente de datos</h2>
+  <div class="source-buttons">
+    <button 
+      class="source-btn pokemon-btn"
+      [class.active]="selectedSource === 'pokemon'"
+      (click)="selectSource('pokemon')">
+      <div class="btn-content">
+        <div class="btn-icon">🔴</div>
+        <div class="btn-text">
+          <h3>Pokémon</h3>
+          <p>Explora el mundo Pokémon</p>
+        </div>
+      </div>
+    </button>
+    
+    <button 
+      class="source-btn marvel-btn"
+      [class.active]="selectedSource === 'marvel'"
+      (click)="selectSource('marvel')">
+      <div class="btn-content">
+        <div class="btn-icon">⚡</div>
+        <div class="btn-text">
+          <h3>Marvel</h3>
+          <p>Descubre superhéroes</p>
+        </div>
+      </div>
+    </button>
+  </div>
+</div>

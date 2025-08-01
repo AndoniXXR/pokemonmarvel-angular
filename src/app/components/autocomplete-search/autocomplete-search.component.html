@@ -1,0 +1,42 @@
+<div class="autocomplete-container">
+  <div class="search-input-wrapper">
+    <input
+      type="text"
+      class="search-input"
+      [placeholder]="placeholder"
+      [(ngModel)]="searchTerm"
+      (input)="onInputChange(searchTerm)"
+      (keydown)="onKeyDown($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+      autocomplete="off"
+    />
+    <button 
+      *ngIf="searchTerm" 
+      class="clear-btn-input" 
+      (click)="clearSearch()"
+      type="button">
+      ×
+    </button>
+    <button 
+      class="search-btn-input" 
+      (click)="performSearch()"
+      type="button">
+      🔍
+    </button>
+  </div>
+
+  <div 
+    class="suggestions-dropdown" 
+    *ngIf="showSuggestions && suggestions.length > 0">
+    <div
+      class="suggestion-item"
+      *ngFor="let suggestion of suggestions; let i = index"
+      [class.selected]="i === selectedIndex"
+      (click)="selectSuggestion(suggestion)"
+      (mouseenter)="selectedIndex = i">
+      <span class="suggestion-text">{{ suggestion }}</span>
+      <span class="suggestion-icon">🔍</span>
+    </div>
+  </div>
+</div>
